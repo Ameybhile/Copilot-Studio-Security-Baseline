@@ -89,4 +89,4 @@ flowchart LR
 
 ## License
 
-The queries are under the [MIT License](LICENSE). The text is under [CC BY 4.0](LICENSE-docs). This project isn't produced or endorsed by Microsoft, OWASP, NIST, ISO, MITRE or Justin Middler.
+The queries are under the [MIT License](LICENSE). The text is under [CC BY 4.0](LICENSE-docs). This project isn't produced or endorsed by Microsoft, OWASP, NIST, ISO, MITRE.
