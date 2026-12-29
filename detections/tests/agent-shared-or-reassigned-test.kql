@@ -1,0 +1,38 @@
+// Test for agent-shared-or-reassigned.kql
+// Paste this into the free Log Analytics demo environment and run it:
+// https://portal.azure.com/#blade/Microsoft_Azure_Monitoring_Logs/DemoLogsBlade
+// All rows are made up.
+// Expected: 3 rows. agent-a is shared (2 times). agent-c has a new owner and changed access.
+
+let DataverseActivity = datatable(
+    MinutesAgo: int, UserId: string, ClientIp: string, InstanceUrl: string, EntityName: string, EntityId: string, Message: string, Fields: dynamic)
+[
+    // alert
+    5, "maker1@example.com", "203.0.113.11", "https://agents-prod.crm.dynamics.com", "bot", "agent-a", "GrantAccess", dynamic([]),
+    // same alert, counted as 2 times
+    6, "maker1@example.com", "203.0.113.12", "https://agents-prod.crm.dynamics.com", "bot", "agent-a", "GrantAccess", dynamic([]),
+    // no alert: approved admin
+    7, "Agent-Admin@example.com", "203.0.113.13", "https://agents-prod.crm.dynamics.com", "bot", "agent-b", "Assign", dynamic([]),
+    // alert: new owner
+    8, "maker2@example.com", "203.0.113.14", "https://agents-prod.crm.dynamics.com", "bot", "agent-c", "Assign", dynamic([]),
+    // alert: access changed
+    9, "maker2@example.com", "203.0.113.15", "https://agents-prod.crm.dynamics.com", "bot", "agent-c", "ModifyAccess", dynamic([]),
+    // no alert: not an agent
+    10, "clerk@example.com", "203.0.113.16", "https://agents-prod.crm.dynamics.com", "account", "customer-1", "GrantAccess", dynamic([]),
+    // no alert: older than one hour
+    120, "maker3@example.com", "203.0.113.17", "https://agents-prod.crm.dynamics.com", "bot", "agent-d", "GrantAccess", dynamic([])
+]
+| extend TimeGenerated = ago(MinutesAgo * 1m);
+let lookback = 1h;
+let approvedAdmins = dynamic(["agent-admin@example.com"]);
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message in~ ("GrantAccess", "ModifyAccess", "Assign")
+| where UserId !in~ (approvedAdmins)
+| extend Change = case(
+    Message =~ "Assign", "New owner",
+    Message =~ "GrantAccess", "Shared with someone",
+    "Access changed")
+| summarize Times = count(), ClientIps = make_set(ClientIp), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Change, UserId, InstanceUrl, AgentId = EntityId
+| sort by LastSeen desc

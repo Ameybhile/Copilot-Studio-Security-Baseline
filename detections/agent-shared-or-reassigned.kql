@@ -1,0 +1,21 @@
+// Someone shared an agent, changed who has access, or gave it a new owner
+//
+// Supports:  CSB-04, CSB-15 and CSB-16
+// Needs:     the Microsoft Dataverse connector, and auditing on the Agent (bot) table
+// Run it:    every hour
+// Before use: put your own admin accounts in approvedAdmins
+// Tested:    with made-up rows only. See tests/agent-shared-or-reassigned-test.kql.
+
+let lookback = 1h;
+let approvedAdmins = dynamic(["agent-admin@example.com"]);
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message in~ ("GrantAccess", "ModifyAccess", "Assign")
+| where UserId !in~ (approvedAdmins)
+| extend Change = case(
+    Message =~ "Assign", "New owner",
+    Message =~ "GrantAccess", "Shared with someone",
+    "Access changed")
+| summarize Times = count(), ClientIps = make_set(ClientIp), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by Change, UserId, InstanceUrl, AgentId = EntityId
+| sort by LastSeen desc

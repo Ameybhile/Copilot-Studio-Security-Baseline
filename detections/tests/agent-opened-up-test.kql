@@ -1,0 +1,51 @@
+// Test for agent-opened-up.kql
+// Paste this into the free Log Analytics demo environment and run it:
+// https://portal.azure.com/#blade/Microsoft_Azure_Monitoring_Logs/DemoLogsBlade
+// All rows are made up.
+// Expected: 4 rows, for agent-a, agent-c, agent-d and agent-g.
+
+let DataverseActivity = datatable(
+    MinutesAgo: int, UserId: string, ClientIp: string, InstanceUrl: string, EntityName: string, EntityId: string, Message: string, Fields: dynamic)
+[
+    // alert: sign-in turned off
+    5, "maker1@example.com", "203.0.113.11", "https://agents-prod.crm.dynamics.com", "bot", "agent-a", "Update", dynamic([{"Name": "authenticationmode", "Value": "1"}]),
+    // no alert: Microsoft sign-in
+    6, "maker2@example.com", "203.0.113.12", "https://agents-prod.crm.dynamics.com", "bot", "agent-b", "Create", dynamic([{"Name": "authenticationmode", "Value": "2"}, {"Name": "accesscontrolpolicy", "Value": "0"}]),
+    // one alert: created without sign-in
+    7, "maker2@example.com", "203.0.113.13", "https://agents-prod.crm.dynamics.com", "bot", "agent-c", "Create", dynamic([{"Name": "authenticationmode", "Value": "1"}, {"Name": "accesscontrolpolicy", "Value": "0"}]),
+    // alert: open to other tenants
+    8, "maker3@example.com", "203.0.113.14", "https://agents-prod.crm.dynamics.com", "bot", "agent-d", "Update", dynamic([{"Name": "accesscontrolpolicy", "Value": "3"}]),
+    // no alert: agent readers only
+    9, "maker3@example.com", "203.0.113.15", "https://agents-prod.crm.dynamics.com", "bot", "agent-e", "Update", dynamic([{"Name": "accesscontrolpolicy", "Value": "1"}]),
+    // no alert: older than one hour
+    180, "maker3@example.com", "203.0.113.16", "https://agents-prod.crm.dynamics.com", "bot", "agent-f", "Update", dynamic([{"Name": "authenticationmode", "Value": "1"}]),
+    // alert: label instead of number
+    10, "maker4@example.com", "203.0.113.17", "https://agents-prod.crm.dynamics.com", "bot", "agent-g", "Update", dynamic([{"Name": "authenticationmode", "Value": "None"}]),
+    // no alert: not an agent
+    11, "clerk@example.com", "203.0.113.18", "https://agents-prod.crm.dynamics.com", "account", "customer-1", "Update", dynamic([{"Name": "authenticationmode", "Value": "1"}])
+]
+| extend TimeGenerated = ago(MinutesAgo * 1m);
+let lookback = 1h;
+// Values from Microsoft's reference for the Agent (bot) table.
+// The log may hold the number or the label, so both are listed.
+let riskyValues = datatable(Setting: string, NewValue: string, Meaning: string)
+[
+    "authenticationmode", "1", "Sign-in is off",
+    "authenticationmode", "None", "Sign-in is off",
+    "authenticationtrigger", "0", "Sign-in is asked for only when needed",
+    "authenticationtrigger", "As Needed", "Sign-in is asked for only when needed",
+    "accesscontrolpolicy", "0", "Anyone can chat with the agent",
+    "accesscontrolpolicy", "Any", "Anyone can chat with the agent",
+    "accesscontrolpolicy", "3", "Anyone can chat, including other tenants",
+    "accesscontrolpolicy", "Any (multi-tenant)", "Anyone can chat, including other tenants"
+];
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message in~ ("Create", "Update")
+| mv-expand Field = Fields
+| extend Setting = tolower(tostring(Field.Name)), NewValue = tostring(Field.Value)
+| join kind=inner riskyValues on Setting, NewValue
+// A new agent starts with default values, so for new agents only sign-in counts.
+| where Message =~ "Update" or Setting == "authenticationmode"
+| project TimeGenerated, UserId, ClientIp, InstanceUrl, AgentId = EntityId, Message, Setting, NewValue, Meaning
+| sort by TimeGenerated desc

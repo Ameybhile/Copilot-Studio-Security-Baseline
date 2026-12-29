@@ -1,0 +1,79 @@
+﻿Rule,Title,Framework,Item,Item name,Why it fits
+CSB-01,Everyone signs in before they chat,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,OWASP asks for strict access control. Sign-in is what makes access per person possible.
+CSB-01,Everyone signs in before they chat,OWASP Top 10 for Agentic Applications (2026),ASI03,Identity and Privilege Abuse,"Without sign-in, unknown people can use the agent's access, and nobody can tell who did what."
+CSB-01,Everyone signs in before they chat,NIST AI RMF 1.0,MEASURE 2.7,Evaluate security and resilience,The check gives written evidence of who can reach each agent.
+CSB-02,Agents appear only in approved places,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,Fewer places to reach the agent means fewer ways for internal answers to leak.
+CSB-02,Agents appear only in approved places,NIST AI RMF 1.0,MAP 1.1,"Document the purpose, users and setting",It records the setting each agent is meant to run in.
+CSB-02,Agents appear only in approved places,ISO/IEC 42001 Annex A,A.6.2.5,AI system deployment,It sets a condition that an agent must meet before it goes live.
+CSB-03,Website agents need a token,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,It stops unknown apps from pulling answers out of the agent.
+CSB-03,Website agents need a token,NIST AI RMF 1.0,MEASURE 2.7,Evaluate security and resilience,The connection test is evidence that the control works.
+CSB-04,Agents are shared only with people who need them,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,OWASP asks for access based on need. This limits who can ask the agent anything.
+CSB-04,Agents are shared only with people who need them,NIST AI RMF 1.0,MAP 1.1,"Document the purpose, users and setting",It ties each agent to the users it was built for.
+CSB-05,Tools use the user's own access,OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,"OWASP says to run tools in the user's context, with the fewest permissions needed."
+CSB-05,Tools use the user's own access,OWASP Top 10 for Agentic Applications (2026),ASI03,Identity and Privilege Abuse,This risk includes inherited credentials. The rule removes them.
+CSB-05,Tools use the user's own access,NIST AI RMF 1.0,MAP 4.2,Document risk controls for each component,It is a documented control on how each tool gets its access.
+CSB-06,No passwords or keys inside an agent,OWASP Top 10 for LLM Applications (2025),LLM07,System Prompt Leakage,OWASP's first step here is to keep sensitive data out of system prompts.
+CSB-06,No passwords or keys inside an agent,OWASP Top 10 for Agentic Applications (2026),ASI03,Identity and Privilege Abuse,A leaked key gives an attacker the agent's access without using the agent.
+CSB-06,No passwords or keys inside an agent,NIST AI RMF 1.0,MEASURE 2.7,Evaluate security and resilience,The search is a repeatable security test with a recorded result.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,"OWASP says to limit tools, limit what each tool can do, and avoid open-ended ones such as fetching any URL."
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",OWASP Top 10 for LLM Applications (2025),LLM03,Supply Chain,OWASP says to vet suppliers. The people behind connectors and MCP servers are suppliers.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",OWASP Top 10 for Agentic Applications (2026),ASI02,Tool Misuse and Exploitation,Fewer and narrower tools leave less to misuse.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",OWASP Top 10 for Agentic Applications (2026),ASI04,Agentic Supply Chain Vulnerabilities,It controls which outside tools and servers can get in.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",OWASP Top 10 for Agentic Applications (2026),ASI07,Insecure Inter-Agent Communication,"Where connections between agents are off, there are no messages between agents to tamper with."
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",NIST AI RMF 1.0,GOVERN 6.1,Have policies for third-party AI risk,It is a written policy for third-party tools.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",NIST AI RMF 1.0,MANAGE 3.1,Monitor and control third-party risk,The quarterly review monitors them.
+CSB-07,"Connectors, MCP servers and web calls are blocked unless approved",ISO/IEC 42001 Annex A,A.10.3,Suppliers,It covers how suppliers of tools are approved and reviewed.
+CSB-08,Outside content is treated as untrusted,OWASP Top 10 for LLM Applications (2025),LLM01,Prompt Injection,OWASP says to keep untrusted content separate and to limit what the model may do.
+CSB-08,Outside content is treated as untrusted,OWASP Top 10 for LLM Applications (2025),LLM09,Misinformation,"Answers must come from a chosen source, not from the model's guess."
+CSB-08,Outside content is treated as untrusted,OWASP Top 10 for Agentic Applications (2026),ASI01,Agent Goal Hijack,This risk is about planted instructions that change the agent's goal.
+CSB-08,Outside content is treated as untrusted,OWASP Top 10 for Agentic Applications (2026),ASI06,Memory and Context Poisoning,It limits who can plant something in the content the agent reads.
+CSB-08,Outside content is treated as untrusted,NIST AI RMF 1.0,MAP 4.2,Document risk controls for each component,It is a documented control on the content that feeds the agent.
+CSB-08,Outside content is treated as untrusted,ISO/IEC 42001 Annex A,A.4.3,Data resources,It asks for a record of the data the agent uses.
+CSB-09,Sensitive files stay protected when an agent reads them,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,It limits which data the agent can show to each person.
+CSB-09,Sensitive files stay protected when an agent reads them,OWASP Top 10 for LLM Applications (2025),LLM08,Vector and Embedding Weaknesses,"OWASP asks for retrieval that respects permissions, and for data to be classified."
+CSB-09,Sensitive files stay protected when an agent reads them,NIST AI RMF 1.0,MEASURE 2.10,Examine privacy risk,It tests whether personal or sensitive data can leak through the agent.
+CSB-09,Sensitive files stay protected when an agent reads them,ISO/IEC 42001 Annex A,A.4.3,Data resources,The site review records which data each agent uses.
+CSB-10,A person confirms before anything important happens,OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,OWASP asks for a person to approve high-impact actions.
+CSB-10,A person confirms before anything important happens,OWASP Top 10 for LLM Applications (2025),LLM01,Prompt Injection,OWASP also lists human approval as a defense against prompt injection.
+CSB-10,A person confirms before anything important happens,OWASP Top 10 for Agentic Applications (2026),ASI02,Tool Misuse and Exploitation,It stops a tool from being misused without anyone noticing.
+CSB-10,A person confirms before anything important happens,OWASP Top 10 for Agentic Applications (2026),ASI09,Human-Agent Trust Exploitation,"Clear, rare questions make blind approval less likely."
+CSB-10,A person confirms before anything important happens,NIST AI RMF 1.0,MAP 3.5,Define human oversight,It defines when a person must step in.
+CSB-10,A person confirms before anything important happens,ISO/IEC 42001 Annex A,A.9.2,Processes for responsible use of AI systems,It is a process for responsible use.
+CSB-11,Agents that start by themselves are kept apart,OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,OWASP warns about giving a system more freedom to act than it needs.
+CSB-11,Agents that start by themselves are kept apart,OWASP Top 10 for LLM Applications (2025),LLM10,Unbounded Consumption,The credit limit caps how much a runaway agent can use.
+CSB-11,Agents that start by themselves are kept apart,OWASP Top 10 for Agentic Applications (2026),ASI03,Identity and Privilege Abuse,It limits the access that comes with the maker's credentials.
+CSB-11,Agents that start by themselves are kept apart,OWASP Top 10 for Agentic Applications (2026),ASI08,Cascading Failures,A separate group keeps one failure from spreading.
+CSB-11,Agents that start by themselves are kept apart,NIST AI RMF 1.0,MAP 3.5,Define human oversight,It decides where an agent may act without a person.
+CSB-11,Agents that start by themselves are kept apart,ISO/IEC 42001 Annex A,A.9.4,Intended use of the AI system,It keeps autonomous agents to the use they were approved for.
+CSB-12,Computer use and code stay off unless approved,OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,"OWASP says to avoid open-ended tools, such as running any command."
+CSB-12,Computer use and code stay off unless approved,OWASP Top 10 for Agentic Applications (2026),ASI05,Unexpected Code Execution,It limits when an agent can create and run code.
+CSB-12,Computer use and code stay off unless approved,OWASP Top 10 for Agentic Applications (2026),ASI02,Tool Misuse and Exploitation,Computer use can misuse any app it can open. Off by default removes that.
+CSB-12,Computer use and code stay off unless approved,NIST AI RMF 1.0,MAP 4.2,Document risk controls for each component,"It records which powerful features are allowed, and for which agent."
+CSB-12,Computer use and code stay off unless approved,ISO/IEC 42001 Annex A,A.9.4,Intended use of the AI system,The approval ties each feature to an intended use.
+CSB-13,Tool calls are checked while the agent runs,OWASP Top 10 for LLM Applications (2025),LLM01,Prompt Injection,It checks for injected instructions at the moment of action.
+CSB-13,Tool calls are checked while the agent runs,OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,"OWASP says to check every request against policy, and not to let the model decide."
+CSB-13,Tool calls are checked while the agent runs,OWASP Top 10 for Agentic Applications (2026),ASI01,Agent Goal Hijack,It can catch an agent that has been steered off its goal.
+CSB-13,Tool calls are checked while the agent runs,OWASP Top 10 for Agentic Applications (2026),ASI02,Tool Misuse and Exploitation,It checks each tool call before it happens.
+CSB-13,Tool calls are checked while the agent runs,NIST AI RMF 1.0,MEASURE 2.4,Monitor behavior in production,It watches agent behavior in production.
+CSB-13,Tool calls are checked while the agent runs,ISO/IEC 42001 Annex A,A.6.2.6,AI system operation and monitoring,It is part of monitoring the system in operation.
+CSB-14,"Only approved makers build agents, and in the right place",NIST AI RMF 1.0,GOVERN 2.1,Make roles and responsibilities clear,It makes clear who may build and who approves.
+CSB-14,"Only approved makers build agents, and in the right place",ISO/IEC 42001 Annex A,A.3.2,AI roles and responsibilities,It assigns roles for building and approving agents.
+CSB-14,"Only approved makers build agents, and in the right place",ISO/IEC 42001 Annex A,A.6.2.5,AI system deployment,It adds an approval before an agent goes live.
+CSB-15,Every agent has an identity and an owner,OWASP Top 10 for Agentic Applications (2026),ASI03,Identity and Privilege Abuse,A reviewed identity limits what the agent can do and shows who approved it.
+CSB-15,Every agent has an identity and an owner,OWASP Top 10 for Agentic Applications (2026),ASI10,Rogue Agents,An agent without an owner can drift with nobody to notice.
+CSB-15,Every agent has an identity and an owner,NIST AI RMF 1.0,GOVERN 1.6,Keep an inventory of AI systems,It is the inventory of AI systems.
+CSB-15,Every agent has an identity and an owner,NIST AI RMF 1.0,GOVERN 1.7,Retire AI systems safely,Unused agents are retired in a planned way.
+CSB-15,Every agent has an identity and an owner,NIST AI RMF 1.0,GOVERN 2.1,Make roles and responsibilities clear,Each agent has a named person responsible.
+CSB-15,Every agent has an identity and an owner,ISO/IEC 42001 Annex A,A.4.2,Resource documentation,It documents what each agent is made of.
+CSB-15,Every agent has an identity and an owner,ISO/IEC 42001 Annex A,A.3.2,AI roles and responsibilities,It names who is responsible.
+CSB-16,"Changes are recorded, and the record is tested",OWASP Top 10 for LLM Applications (2025),LLM06,Excessive Agency,"OWASP says to log and monitor what tools do, to limit the damage."
+CSB-16,"Changes are recorded, and the record is tested",OWASP Top 10 for Agentic Applications (2026),ASI10,Rogue Agents,It helps you notice when someone has changed an agent.
+CSB-16,"Changes are recorded, and the record is tested",NIST AI RMF 1.0,MANAGE 4.1,Monitor after launch,It is a working plan for monitoring after launch.
+CSB-16,"Changes are recorded, and the record is tested",ISO/IEC 42001 Annex A,A.6.2.8,AI system recording of event logs,It covers which events are recorded.
+CSB-17,Conversations are kept briefly and read by few,OWASP Top 10 for LLM Applications (2025),LLM02,Sensitive Information Disclosure,"Transcripts hold sensitive information, so access and retention matter."
+CSB-17,Conversations are kept briefly and read by few,NIST AI RMF 1.0,MEASURE 2.10,Examine privacy risk,It deals with the privacy risk in stored conversations.
+CSB-18,Someone can stop a bad agent quickly,OWASP Top 10 for Agentic Applications (2026),ASI10,Rogue Agents,It contains an agent that has gone wrong.
+CSB-18,Someone can stop a bad agent quickly,OWASP Top 10 for Agentic Applications (2026),ASI08,Cascading Failures,It stops a fault from spreading to other tools and agents.
+CSB-18,Someone can stop a bad agent quickly,NIST AI RMF 1.0,MANAGE 2.4,Be able to switch the system off,"It is the way to switch an agent off, with named people responsible."
+CSB-18,Someone can stop a bad agent quickly,NIST AI RMF 1.0,MANAGE 4.3,Handle and communicate incidents,The plan says who decides and who is told.
+CSB-18,Someone can stop a bad agent quickly,ISO/IEC 42001 Annex A,A.8.4,Communication of incidents,The plan says who to tell.

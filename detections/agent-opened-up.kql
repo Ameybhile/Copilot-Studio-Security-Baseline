@@ -1,0 +1,34 @@
+// Someone turned off sign-in for an agent, or let anyone chat with it
+//
+// Supports:  CSB-01, CSB-04 and CSB-16
+// Needs:     the Microsoft Dataverse connector, and auditing on the Agent (bot) table
+// Run it:    every hour
+// Credit:    adapted from "Copilot Studio - Agent created or modified to No authentication"
+//            by Justin Middler (MIT license). This version also watches the sign-in trigger
+//            and the setting for who can chat.
+// Tested:    with made-up rows only. See tests/agent-opened-up-test.kql.
+
+let lookback = 1h;
+// Values from Microsoft's reference for the Agent (bot) table.
+// The log may hold the number or the label, so both are listed.
+let riskyValues = datatable(Setting: string, NewValue: string, Meaning: string)
+[
+    "authenticationmode", "1", "Sign-in is off",
+    "authenticationmode", "None", "Sign-in is off",
+    "authenticationtrigger", "0", "Sign-in is asked for only when needed",
+    "authenticationtrigger", "As Needed", "Sign-in is asked for only when needed",
+    "accesscontrolpolicy", "0", "Anyone can chat with the agent",
+    "accesscontrolpolicy", "Any", "Anyone can chat with the agent",
+    "accesscontrolpolicy", "3", "Anyone can chat, including other tenants",
+    "accesscontrolpolicy", "Any (multi-tenant)", "Anyone can chat, including other tenants"
+];
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message in~ ("Create", "Update")
+| mv-expand Field = Fields
+| extend Setting = tolower(tostring(Field.Name)), NewValue = tostring(Field.Value)
+| join kind=inner riskyValues on Setting, NewValue
+// A new agent starts with default values, so for new agents only sign-in counts.
+| where Message =~ "Update" or Setting == "authenticationmode"
+| project TimeGenerated, UserId, ClientIp, InstanceUrl, AgentId = EntityId, Message, Setting, NewValue, Meaning
+| sort by TimeGenerated desc

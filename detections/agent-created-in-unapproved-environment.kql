@@ -1,0 +1,19 @@
+// Someone created an agent in an environment that isn't approved for agents
+//
+// Supports:  CSB-14
+// Needs:     the Microsoft Dataverse connector, and auditing on the Agent (bot) table
+// Run it:    every hour
+// Before use: put the host names of your approved environments in approvedHosts
+// Limit:     Microsoft sends this log for production environments only. For developer
+//            and test environments, check the Power Platform inventory instead.
+// Tested:    with made-up rows only. See tests/agent-created-in-unapproved-environment-test.kql.
+
+let lookback = 1h;
+let approvedHosts = dynamic(["agents-prod.crm.dynamics.com"]);
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message =~ "Create"
+| extend EnvironmentHost = tolower(tostring(parse_url(InstanceUrl).Host))
+| where EnvironmentHost !in~ (approvedHosts)
+| project TimeGenerated, UserId, ClientIp, EnvironmentHost, AgentId = EntityId
+| sort by TimeGenerated desc

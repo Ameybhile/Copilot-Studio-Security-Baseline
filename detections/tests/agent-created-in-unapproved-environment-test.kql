@@ -1,0 +1,30 @@
+// Test for agent-created-in-unapproved-environment.kql
+// Paste this into the free Log Analytics demo environment and run it:
+// https://portal.azure.com/#blade/Microsoft_Azure_Monitoring_Logs/DemoLogsBlade
+// All rows are made up.
+// Expected: 1 row, for agent-c in the sales environment.
+
+let DataverseActivity = datatable(
+    MinutesAgo: int, UserId: string, ClientIp: string, InstanceUrl: string, EntityName: string, EntityId: string, Message: string, Fields: dynamic)
+[
+    // no alert: approved environment
+    5, "maker1@example.com", "203.0.113.11", "https://agents-prod.crm.dynamics.com", "bot", "agent-a", "Create", dynamic([]),
+    // no alert: same environment, written differently
+    6, "maker1@example.com", "203.0.113.12", "https://Agents-Prod.crm.dynamics.com/", "bot", "agent-b", "Create", dynamic([]),
+    // alert
+    7, "maker2@example.com", "203.0.113.13", "https://sales.crm.dynamics.com/", "bot", "agent-c", "Create", dynamic([]),
+    // no alert: not a new agent
+    8, "maker2@example.com", "203.0.113.14", "https://sales.crm.dynamics.com/", "bot", "agent-d", "Update", dynamic([]),
+    // no alert: not an agent
+    9, "clerk@example.com", "203.0.113.15", "https://sales.crm.dynamics.com/", "account", "customer-1", "Create", dynamic([])
+]
+| extend TimeGenerated = ago(MinutesAgo * 1m);
+let lookback = 1h;
+let approvedHosts = dynamic(["agents-prod.crm.dynamics.com"]);
+DataverseActivity
+| where TimeGenerated > ago(lookback)
+| where EntityName =~ "bot" and Message =~ "Create"
+| extend EnvironmentHost = tolower(tostring(parse_url(InstanceUrl).Host))
+| where EnvironmentHost !in~ (approvedHosts)
+| project TimeGenerated, UserId, ClientIp, EnvironmentHost, AgentId = EntityId
+| sort by TimeGenerated desc
