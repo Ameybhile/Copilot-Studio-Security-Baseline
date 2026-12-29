@@ -4,7 +4,6 @@
 
 **Status:** first version, December 2026. Written from Microsoft's public documentation. Not tested on a live tenant yet.
 
-**Credit:** Ten of the rules and one alert start from [Power Platform Security Baseline](https://github.com/jusso-dev/power-platform-security-baseline) by Justin Middler. The other eight rules are new here. [CREDITS.md](CREDITS.md) shows what came from where.
 
 ## The idea
 
